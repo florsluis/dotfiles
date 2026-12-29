@@ -1,0 +1,6 @@
+# Git identity for personal repos (GitHub account florsluis), included by ~/.gitconfig
+# for the chezmoi dotfiles source; the noreply address keeps email out of public history.
+
+[user]
+	name = Luis Flores
+	email = 18092377+florsluis@users.noreply.github.com

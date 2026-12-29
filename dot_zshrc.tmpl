@@ -130,7 +130,6 @@ conda() {
 
 # Work Development Environment
 alias cb="cd {{ .projectsDir }}"
-alias cpr="cd {{ .projectsDir }}/constellation; list_prs"
 
 # GitHub PR Management Functions
 list_prs() {
@@ -161,13 +160,6 @@ alias arc="open -a Arc"
 alias outlook="open -a 'Microsoft Outlook'"
 alias teams="open -a 'Microsoft Teams'"
 
-headstorm() {
-	open -a Arc
-	open -a "Microsoft Outlook"
-	open -a Logseq
-	open -a Slack
-}
-
 mp4demo () {
   ffmpeg -i "$1" \
   -vf "fps=10,scale=1000:-2" \
@@ -182,7 +174,7 @@ mp4demo () {
 
 EAS_AC_ZSH_SETUP_PATH=$HOME/Library/Caches/eas-cli/autocomplete/zsh_setup && test -f $EAS_AC_ZSH_SETUP_PATH && source $EAS_AC_ZSH_SETUP_PATH; # eas autocomplete setup
 
-if command -v tmux >/dev/null 2>&1 && [ -z "$TMUX" ]; then
+if command -v tmux >/dev/null 2>&1 && [ -z "$TMUX" ] && [ -f ~/.tmux/bootstrap.sh ]; then
   tmux start-server
   bash ~/.tmux/bootstrap.sh
 fi
@@ -196,7 +188,7 @@ export PATH="{{ .chezmoi.homeDir }}/.rd/bin:$PATH"
 command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
 
 # opencode
-export PATH=$HOME/.opencode/bin:$PATH
+[ -d "$HOME/.opencode/bin" ] && export PATH="$HOME/.opencode/bin:$PATH"
 
 {{- end }}
 

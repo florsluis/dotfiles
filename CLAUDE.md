@@ -157,7 +157,6 @@ Main zsh configuration (template). Uses profiles and toggles:
 
 **Work profile + productivity toggle**:
 - Slack, Outlook, Logseq, Arc shortcuts
-- `headstorm()` and `production()` functions
 
 **Server & light profiles**:
 - Minimal setup only
