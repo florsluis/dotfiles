@@ -1,0 +1,6 @@
+# alias docker=podman
+{{ if stat (joinPath .chezmoi.homeDir ".rd/bin") -}}
+### MANAGED BY RANCHER DESKTOP START (DO NOT EDIT)
+export PATH="{{ .chezmoi.homeDir }}/.rd/bin:$PATH"
+### MANAGED BY RANCHER DESKTOP END (DO NOT EDIT)
+{{- end }}

@@ -4,3 +4,5 @@ assets/
 .secrets*
 .env.*.local
 .claude/
+CLAUDE.md
+README.md

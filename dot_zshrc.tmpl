@@ -187,9 +187,11 @@ if command -v tmux >/dev/null 2>&1 && [ -z "$TMUX" ]; then
   bash ~/.tmux/bootstrap.sh
 fi
 
+{{ if stat (joinPath .chezmoi.homeDir ".rd/bin") -}}
 ### MANAGED BY RANCHER DESKTOP START (DO NOT EDIT)
-export PATH="$HOME/.rd/bin:$PATH"
+export PATH="{{ .chezmoi.homeDir }}/.rd/bin:$PATH"
 ### MANAGED BY RANCHER DESKTOP END (DO NOT EDIT)
+{{- end }}
 
 command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
 
