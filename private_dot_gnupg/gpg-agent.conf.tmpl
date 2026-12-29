@@ -1,0 +1,3 @@
+{{- if has "devTools" .features -}}
+pinentry-program {{ if eq .chezmoi.arch "arm64" }}/opt/homebrew{{ else }}/usr/local{{ end }}/opt/pinentry-mac/bin/pinentry-mac
+{{- end -}}
