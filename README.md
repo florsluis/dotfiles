@@ -48,6 +48,13 @@ One toggle installs everything needed for iOS development—no manual clicking, 
 sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply florsluis
 ```
 
+### Agent skills
+`~/.agents` is its own private repository, which chezmoi clones once `florsluis` is signed in to `gh`. After the first apply:
+```bash
+gh auth login && chezmoi apply
+~/.agents/scripts/setup.sh
+```
+
 ### Manual setup
 ```bash
 # Clone and initialize
