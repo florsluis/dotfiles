@@ -172,7 +172,6 @@ See **CLAUDE.md** for detailed architecture & templating patterns.
 
 ## Next Steps
 
-- Add 1Password integration for credential management
 - Set up GitHub SSH key auto-generation on first init
 - Create project-level `just` task templates
 - Add shell function to switch git email per profile

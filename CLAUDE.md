@@ -335,10 +335,6 @@ rm .nvmrc .python-version     # Optional cleanup
 
 Mise shims take precedence over nvm/pyenv when active, so old and new projects coexist.
 
-### Future Enhancement: 1Password Integration
-
-Credentials (API keys, database passwords, tokens) will be stored in 1Password vault, not in `.env` files. Chezmoi templates will pull credentials during setup or runtime, eliminating plaintext secrets in git or local files.
-
 ## Per-Client Git Identities
 
 For each client with a separate account, copy `assets/gitconfig-client.template` to `~/.gitconfig-{client-name}`, edit with the client email, then add an `includeIf` block to `~/.gitconfig`:
