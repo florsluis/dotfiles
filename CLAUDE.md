@@ -141,6 +141,8 @@ Chezmoi configuration template. Asks for the profile, email, Git name, projects 
 
 Installed packages aren't upgraded. One failed item doesn't stop the others, and the script runs again on the next `chezmoi apply`. App Store items need you to be signed in to the App Store.
 
+A package from outside Homebrew's own collection (named `owner/tap/package`) also has to be in the `trusted` list in that file, or Homebrew refuses it.
+
 To leave out something this Mac gets another way, add its name to `skip` in `~/.config/chezmoi/chezmoi.toml`.
 
 ### dot_gitconfig.tmpl

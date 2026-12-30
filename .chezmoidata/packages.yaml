@@ -1,6 +1,14 @@
 # What Homebrew installs. "all" goes on every Mac and "desktop" on work and
 # personal ones. Every other group is a feature in the chezmoi init menu, so a
 # new group also needs adding to .chezmoi.toml.tmpl.
+
+# Homebrew runs packages from outside its own collection only when trusted.
+# Trust covers just the package named, not everything its maker publishes.
+trusted:
+  - atlassian/acli/acli
+  - deepgram/tap/deepgram
+  - teamookla/speedtest/speedtest
+
 packages:
   all:
     brews: [bash, chezmoi, curl, fzf, gh, git, htop, jq, just, mas, tmux, tree, uv, vim]

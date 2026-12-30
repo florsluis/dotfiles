@@ -9,7 +9,7 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 # A failed item doesn't stop the others, and makes chezmoi retry on the next apply.
 brew bundle --no-upgrade --file=/dev/stdin <<'EOF'
 {{ range $group := $groups }}{{ $g := get $.packages $group | default dict -}}
-{{ range get $g "brews" | default list }}{{ if not (has . $skip) }}brew {{ . | quote }}
+{{ range get $g "brews" | default list }}{{ if not (has . $skip) }}brew {{ . | quote }}{{ if has . $.trusted }}, trusted: true{{ end }}
 {{ end }}{{ end }}{{ range get $g "casks" | default list }}{{ if not (has . $skip) }}cask {{ . | quote }}
 {{ end }}{{ end }}{{ range get $g "mas" | default list }}{{ if not (has .name $skip) }}mas {{ .name | quote }}, id: {{ .id }}
 {{ end }}{{ end }}{{ end -}}
