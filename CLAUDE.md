@@ -53,26 +53,16 @@ This is a **chezmoi dotfiles repository** that manages macOS system configuratio
 ```
 .
 ├── dot_zshrc.tmpl                           # Shell config (profile & toggle-aware)
-├── dot_bashrc                               # Bash configuration
+├── dot_bashrc.tmpl                          # Bash configuration
 ├── dot_vimrc                                # Vim configuration
 ├── dot_gitconfig.tmpl                       # Git configuration (template)
 ├── .chezmoi.toml.tmpl                       # Chezmoi config (prompts for profile & toggles)
+├── .chezmoidata/packages.yaml               # Every Homebrew and App Store package, by group
+├── .chezmoiexternal.toml.tmpl               # Repositories cloned into the home folder
 ├── .chezmoiscripts/darwin/
-│   ├── run_onchange_before_install-packages.sh      # Universal packages
-│   ├── run_onchange_after_install-devtools.sh       # Dev tools (toggle)
-│   ├── run_onchange_after_install-docker.sh         # Docker (toggle)
-│   ├── run_onchange_after_install-theme.sh          # Powerlevel10k + fastfetch (GUI only)
-│   ├── run_onchange_after_install-desktop-apps.sh   # Amphetamine, Magnet, WireGuard (toggle)
-│   ├── run_onchange_after_install-spotify.sh        # Spotify (toggle)
-│   ├── run_onchange_after_install-productivity.sh   # Productivity apps (toggle)
-│   ├── run_onchange_after_install-mediatools.sh     # OBS, Kap (toggle)
-│   ├── run_onchange_after_install-monitoring.sh     # Network tools (toggle)
-│   ├── run_onchange_after_install-work-specific.sh  # Work tools (toggle)
-│   ├── run_onchange_after_install-utilities.sh      # System utils (toggle)
-│   ├── run_onchange_after_install-personal-tools.sh # Personal tools (toggle)
-│   ├── run_onchange_after_install-ios-developer.sh  # XCode, TestFlight, Developer (toggle)
-│   ├── run_onchange_after_install-windows-app.sh    # Windows App (toggle)
-│   └── run_onchange_after_configure.sh              # Post-setup cleanup
+│   ├── run_onchange_before_install-homebrew.sh       # Homebrew itself
+│   ├── run_onchange_after_install-packages.sh.tmpl   # Installs the groups this Mac uses
+│   └── run_onchange_after_configure.sh               # Post-setup cleanup
 ├── .chezmoiignore                           # Files to ignore
 ├── scripts/helpers.sh                       # Shell helpers (mostly unused)
 └── assets/fonts/                            # Font files for Powerlevel10k
@@ -84,51 +74,32 @@ This repository uses **profiles + feature toggles** to support different machine
 
 ### Four Profiles
 
-| Profile | Use Case | Theme | GUI Apps | Toggles |
-|---------|----------|-------|----------|---------|
-| **work** | Multiple projects, full dev environment | ✅ Powerlevel10k + fastfetch | ✅ IDE, editors, media tools | devTools, docker, desktopApps, iosDeveloper, windowsRemoteDesktop, mediaTools, monitoring, utilities, productivity, workSpecific, spotify |
-| **personal** | Personal projects and hobby coding on separate machine | ✅ Powerlevel10k + fastfetch | ✅ Similar to work but without work-specific tools | devTools, docker, desktopApps, iosDeveloper, windowsRemoteDesktop, mediaTools, utilities, productivity, personalTools, spotify |
-| **server** | SSH access, remote machines, minimal setup | ❌ No theme | ❌ No GUI apps | docker (default off), monitoring |
-| **light** | One-off, temporary, or minimal setup | ❌ No theme | ❌ No GUI apps | None - barebones only |
+| Profile | Use case | Always installed |
+|---------|----------|------------------|
+| **work** | Client projects, full dev environment | `all`, `desktop` |
+| **personal** | Personal projects on a separate Mac | `all`, `desktop` |
+| **server** | Remote machines over SSH | `all` |
+| **light** | One-off or temporary setup | `all` |
 
-### Feature Selection
+### Features
 
-During `chezmoi init`, after selecting your profile, you get a **multi-select prompt** to choose features:
+`chezmoi init` asks for a profile, then shows that profile's features with the defaults ticked. `.chezmoi.toml.tmpl` holds the menu; `.chezmoidata/packages.yaml` holds what each feature installs.
 
-```
-Select features to install (use space to select, enter to confirm):
-[x] devTools
-[x] docker
-[x] spotify
-[ ] mediaTools
-[ ] monitoring
-[x] productivity
-[ ] workSpecific
-[ ] utilities
-```
-
-**Defaults per profile:**
-
-| Feature | Work | Personal | Server | Light |
-|---------|------|----------|--------|-------|
-| **devTools** | ✅ default | ✅ default | ❌ | ❌ |
-| **docker** | ✅ default | ✅ default | ❌ | ❌ |
-| **spotify** | ✅ default | ✅ default | ❌ | ❌ |
-| **productivity** | ✅ default | ✅ default | ❌ | ❌ |
-| **desktopApps** | ✅ default | ✅ default | ❌ | ❌ |
-| **mediaTools** | ❌ opt-in | ❌ opt-in | ❌ | ❌ |
-| **utilities** | ❌ opt-in | ❌ opt-in | ❌ | ❌ |
-| **monitoring** | ❌ opt-in | ❌ | ✅ default | ❌ |
-| **iosDeveloper** | ❌ opt-in | ❌ opt-in | ❌ | ❌ |
-| **windowsRemoteDesktop** | ❌ opt-in | ❌ opt-in | ❌ | ❌ |
-| **workSpecific** | ❌ opt-in | ❌ | ❌ | ❌ |
-| **personalTools** | ❌ | ❌ opt-in | ❌ | ❌ |
+| Feature | Work | Personal | Server |
+|---------|------|----------|--------|
+| **devTools**, **productivity**, **desktopApps**, **spotify** | default | default | |
+| **workSpecific**, **rancher** | default | | |
+| **docker** | optional | default | optional |
+| **monitoring** | optional | | default |
+| **extraDevTools**, **extraTerminals**, **iosDeveloper**, **mediaTools**, **raindrop**, **utilities**, **windowsRemoteDesktop** | optional | optional | |
+| **extraWorkTools** | optional | | |
+| **calibre**, **sonos** | | optional | |
 
 ### How It Works
 
 1. **`.chezmoi.toml.tmpl`** - Prompts for profile, then multi-select features, saves both in `[data]` section
 2. **`dot_zshrc.tmpl`** - Uses `{{ if eq .profile "work" }}` and `{{ if has "devTools" .features }}` for conditionals
-3. **Install scripts** - Each feature has a script checking `grep -q '"featureName"'` in the features JSON list before installing
+3. **`run_onchange_after_install-packages.sh.tmpl`** - Builds one Brewfile from the `all` and `desktop` groups plus the selected features
 
 ## Key Configuration Files
 
@@ -148,7 +119,7 @@ Main zsh configuration (template). Uses profiles and toggles:
 - Powerlevel10k theme + instant prompt
 - Theme configuration from `~/.p10k.zsh`
 
-**Dev tools enabled** - conditional on `{{ if .devTools }}`:
+**Dev tools enabled** - conditional on `{{ if has "devTools" .features }}`:
 - NVM (Node version manager)
 - CURL PATH configuration
 - **mise activation** — runtime version manager (`eval "$(mise activate zsh)"`)
@@ -162,44 +133,15 @@ Main zsh configuration (template). Uses profiles and toggles:
 - Minimal setup only
 
 ### .chezmoi.toml.tmpl
-Chezmoi configuration template. Prompts for:
-1. **profile**: work, personal, server, or light
-2. **email**: User's email address
-3. **hostname**: Auto-detected from system
-4. **Toggles**: Depends on profile (see Feature Toggles above)
+Chezmoi configuration template. Asks for the profile, email, Git name, projects directory and features. Saved answers are reused; `chezmoi init --prompt` asks again. It runs before `.chezmoidata/` is read, so it can't use the package list.
 
-### Homebrew Installation
-Two-stage installation process:
+### Homebrew installation
+1. `run_onchange_before_install-homebrew.sh` installs Homebrew, which brings the Xcode Command Line Tools.
+2. `run_onchange_after_install-packages.sh.tmpl` installs everything in `.chezmoidata/packages.yaml` that applies to this Mac.
 
-**1. Universal Install** (`run_onchange_before_install-packages.sh`)
-- Installs Xcode Command Line Tools (if needed)
-- Installs Homebrew (if needed)
-- Installs universal packages: bash, git, chezmoi, gh, curl, vim, tree, watch, htop, jq
-- `fzf` — fuzzy finder for project switching
-- `just` — task runner for per-repo workflows
-- `mas` — Mac App Store CLI for managing App Store apps
+Installed packages aren't upgraded. One failed item doesn't stop the others, and the script runs again on the next `chezmoi apply`. App Store items need you to be signed in to the App Store.
 
-**2. Profile + Toggle-Based Installs** (all after universal)
-
-Each script checks its toggle flag before installing:
-
-| Script | Installs | Condition |
-|--------|----------|-----------|
-| **devtools** | VS Code, iTerm2, Warp, NVM, Jenv, Mise, Minikube, Asciinema | `{{ .devTools }}` |
-| **docker** | Docker Desktop | `{{ .docker }}` |
-| **theme** | Powerlevel10k, fastfetch | GUI profiles (work/personal) |
-| **desktop-apps** | Amphetamine, Magnet, WireGuard | `{{ .desktopApps }}` |
-| **spotify** | Spotify | `{{ .spotify }}` |
-| **productivity** | Logseq, Typora, Drawio, Raindropio | `{{ .productivity }}` |
-| **mediatools** | OBS, Kap | `{{ .mediaTools }}` |
-| **monitoring** | Speedtest (Ookla), Nmap, Iperf3, Ipcalc | `{{ .monitoring }}` |
-| **ios-developer** | Xcode, TestFlight, Developer | `{{ .iosDeveloper }}` |
-| **windows-app** | Windows App (remote desktop) | `{{ .windowsRemoteDesktop }}` |
-| **work-specific** | Acli, Jira CLI, Qflipper | `{{ .workSpecific }}` (work only) |
-| **utilities** | Appcleaner, Betterdisplay, Daisydisk | `{{ .utilities }}` |
-| **personal-tools** | Calibre | `{{ .personalTools }}` (personal only) |
-
-**Note**: Some packages are manually installed (1password, Arc, Logitech G Hub).
+To leave out something this Mac gets another way, add its name to `skip` in `~/.config/chezmoi/chezmoi.toml`.
 
 ### dot_gitconfig.tmpl
 Uses chezmoi templating to prompt for email on first setup. Simple configuration template.
@@ -210,13 +152,11 @@ Uses chezmoi templating to prompt for email on first setup. Simple configuration
 Native chezmoi templating for flexible configuration:
 
 - **`.chezmoi.toml.tmpl`**: Runs during `chezmoi init`, prompts for profile + toggles, stores in `[data]`
-- **`dot_zshrc.tmpl`**: Uses `{{ if eq .profile "work" }}` and `{{ if .devTools }}` for conditional loading
-- **Install scripts**: Use `{{ .TOGGLE_NAME }}` to conditionally run
+- **`dot_zshrc.tmpl`**: Uses `{{ if eq .profile "work" }}` and `{{ if has "devTools" .features }}` for conditional loading
 
 Available variables in all templates:
 - `{{ .profile }}`: "work", "personal", "server", or "light"
 - `{{ .email }}`: User's email address
-- `{{ .hostname }}`: Machine hostname (auto-detected)
 - `{{ .features }}`: List of selected features (array of strings)
 
 ### Script Lifecycle
@@ -227,13 +167,8 @@ Chezmoi scripts use naming conventions:
 
 ### Profile vs Toggle Design
 - **Profile**: Chosen once at init, defines the machine type (work/personal/server/light)
-- **Toggles**: Per-profile customizations that default intelligently (docker on by default for work/personal, off for server)
+- **Toggles**: Per-profile customizations with sensible defaults
 - **Advantage**: Single profile with flexible features > multiple rigid profiles
-
-### Manual Installations
-Some apps require manual setup (prefer manual for app-store sync, security, or licensing):
-- 1password, Arc, Logitech G Hub - keep as manual installs
-- Other apps can be toggled or moved to manual if needed
 
 ## Important Considerations
 
@@ -265,15 +200,6 @@ In templates, use the `has` function to check if a feature is in the list:
 {{- end }}
 ```
 
-In shell scripts, check the JSON features array:
-
-```bash
-# Only run if feature is enabled
-if ! echo "{{ .features | toJson }}" | grep -q '"featureName"'; then
-    exit 0
-fi
-```
-
 ### Changing Profile or Features
 After initial setup, to change settings:
 1. Edit the config file:
@@ -285,7 +211,6 @@ After initial setup, to change settings:
    [data]
      profile = "personal"
      email = "your@email.com"
-     hostname = "your-machine"
      features = ["devTools", "docker", "spotify", "productivity"]
    ```
 3. Apply changes:
@@ -304,16 +229,12 @@ After initial setup, to change settings:
    {{- end }}
    ```
 
-**For new optional features:**
-1. Create `run_onchange_after_install-FEATURE.sh`:
-   ```bash
-   if ! echo "{{ .features | toJson }}" | grep -q '"newFeature"'; then
-       exit 0
-   fi
-   ```
-2. Add `newFeature` to the `promptMultichoice` lists in `.chezmoi.toml.tmpl` (per profile)
-3. Use `{{ if has "newFeature" .features }}` in templates
-4. Test with all profiles before committing
+**To install a package:** add it to a group in `.chezmoidata/packages.yaml`.
+
+**For a new feature:**
+1. Add a group to `.chezmoidata/packages.yaml`
+2. Add its name to the menu in `.chezmoi.toml.tmpl`, as a default or optional
+3. On Macs already set up, add it to `features` in `~/.config/chezmoi/chezmoi.toml`
 
 ### GitHub PR Functions
 `list_prs()` and `review_pull_request()` (work profile):

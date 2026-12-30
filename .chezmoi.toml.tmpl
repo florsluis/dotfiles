@@ -1,49 +1,37 @@
-{{- /* Profile choices */ -}}
-{{- $profileChoices := list "work" "personal" "server" "light" -}}
-
-{{- /* Work features */ -}}
-{{- $workChoices := list "devTools" "docker" "spotify" "mediaTools" "monitoring" "productivity" "workSpecific" "utilities" "desktopApps" "iosDeveloper" "windowsRemoteDesktop" -}}
-{{- $workDefaults := list "devTools" "docker" "spotify" "productivity" "desktopApps" -}}
-
-{{- /* Personal features */ -}}
-{{- $personalChoices := list "devTools" "docker" "spotify" "mediaTools" "productivity" "personalTools" "utilities" "desktopApps" "iosDeveloper" "windowsRemoteDesktop" -}}
-{{- $personalDefaults := list "devTools" "docker" "spotify" "productivity" "personalTools" "desktopApps" -}}
-
-{{- /* Server features */ -}}
-{{- $serverChoices := list "docker" "monitoring" -}}
-{{- $serverDefaults := list "monitoring" -}}
-
-{{- /* Prompt for profile */ -}}
-{{- $profile := promptChoice "Select profile" $profileChoices -}}
-
-{{- /* Prompt for email, name, and hostname */ -}}
+{{- /* Saved answers are reused; `chezmoi init --prompt` asks again. */ -}}
+{{- $profile := promptChoiceOnce . "profile" "Select profile" (list "work" "personal" "server" "light") -}}
 {{- $email := promptStringOnce . "email" "Enter your email address" -}}
 {{- $gitName := promptStringOnce . "gitName" "Enter your name for git commits" -}}
-{{- $hostname := output "hostname" | trim -}}
+{{- $projectsDir := promptStringOnce . "projectsDir" "Enter your projects directory" "~/codebase" -}}
 
-{{- /* Prompt for projects directory */ -}}
-{{- $projectsDir := promptStringOnce . "projectsDir" "Enter your projects directory (e.g., ~/projects, ~/codebase)" -}}
+{{- /* Feature names match the groups in .chezmoidata/packages.yaml, which can't be read here. */ -}}
+{{- $defaults := list -}}
+{{- $optional := list -}}
+{{- if has $profile (list "work" "personal") -}}
+{{-   $defaults = list "devTools" "productivity" "desktopApps" "spotify" -}}
+{{-   $optional = list "extraDevTools" "extraTerminals" "iosDeveloper" "mediaTools" "raindrop" "utilities" "windowsRemoteDesktop" -}}
+{{- end -}}
+{{- if eq $profile "work" -}}
+{{-   $defaults = concat $defaults (list "workSpecific" "rancher") -}}
+{{-   $optional = concat $optional (list "docker" "extraWorkTools" "monitoring") -}}
+{{- else if eq $profile "personal" -}}
+{{-   $defaults = append $defaults "docker" -}}
+{{-   $optional = concat $optional (list "calibre" "sonos") -}}
+{{- else if eq $profile "server" -}}
+{{-   $defaults = list "monitoring" -}}
+{{-   $optional = list "docker" -}}
+{{- end -}}
 
-{{- /* Feature guide for selected profile */ -}}
 {{- $features := list -}}
-{{- if eq .profile "work" -}}
-{{- writeToStdout "\n📋 FEATURE GUIDE (Work Profile):\n  devTools ................... VS Code, iTerm2, Warp, NVM, Jenv, Mise, Minikube\n  docker ..................... Docker Desktop\n  desktopApps ................ Amphetamine, Magnet, WireGuard\n  iosDeveloper ............... XCode, TestFlight, Developer tools\n  windowsRemoteDesktop ....... Windows App (remote desktop)\n  mediaTools ................. OBS, Kap\n  monitoring ................. Network tools (Speedtest, Nmap, Iperf3)\n  utilities .................. Appcleaner, BetterDisplay, Daisydisk\n  productivity ............... Logseq, Typora, Drawio, Raindrop\n  workSpecific ............... Acli, Jira CLI, Qflipper\n  spotify .................... Spotify\n\n" -}}
-{{- $features = promptMultichoice "Select features" $workChoices $workDefaults -}}
-{{- else if eq .profile "personal" -}}
-{{- writeToStdout "\n📋 FEATURE GUIDE (Personal Profile):\n  devTools ................... VS Code, iTerm2, Warp, NVM, Jenv, Mise, Minikube\n  docker ..................... Docker Desktop\n  desktopApps ................ Amphetamine, Magnet, WireGuard\n  iosDeveloper ............... XCode, TestFlight, Developer tools\n  windowsRemoteDesktop ....... Windows App (remote desktop)\n  mediaTools ................. OBS, Kap\n  utilities .................. Appcleaner, BetterDisplay, Daisydisk\n  productivity ............... Logseq, Typora, Drawio, Raindrop\n  personalTools .............. Calibre\n  spotify .................... Spotify\n\n" -}}
-{{- $features = promptMultichoice "Select features" $personalChoices $personalDefaults -}}
-{{- else if eq .profile "server" -}}
-{{- writeToStdout "\n📋 FEATURE GUIDE (Server Profile):\n  docker ..................... Docker Desktop\n  monitoring ................ Network tools (Speedtest, Nmap, Iperf3)\n\n" -}}
-{{- $features = promptMultichoice "Select features" $serverChoices $serverDefaults -}}
-{{- else if eq .profile "light" -}}
-{{- writeToStdout "\n📋 FEATURE GUIDE (Light Profile):\n  (No optional features)\n\n" -}}
-{{- $features = promptMultichoice "Select features" (list) (list) -}}
+{{- if $defaults -}}
+{{-   $features = promptMultichoiceOnce . "features" "Select features" (concat $defaults $optional) $defaults -}}
 {{- end -}}
 
 [data]
     profile = {{ $profile | quote }}
     email = {{ $email | quote }}
     gitName = {{ $gitName | quote }}
-    hostname = {{ $hostname | quote }}
     projectsDir = {{ $projectsDir | quote }}
     features = {{ $features | toToml }}
+    # Packages this Mac gets some other way
+    skip = {{ get . "skip" | default list | toToml }}

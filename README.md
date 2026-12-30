@@ -22,24 +22,19 @@ macOS system configuration & development environment manager using [chezmoi](htt
 
 **Supports all installation methods:**
 - **Homebrew formulas** (CLI tools): `brew "speedtest"`, `brew "nmap"`
-- **Homebrew Casks** (GUI apps): `cask "docker"`, `cask "spotify"`
+- **Homebrew Casks** (GUI apps): `cask "docker-desktop"`, `cask "spotify"`
 - **Mac App Store apps** via `mas` CLI: `mas "Xcode", id: 497799835`
 
-**Batch installation by feature:** Instead of installing tools one-by-one, toggle a feature like "iOS Developer" to install an entire stack at once:
+**Batch installation by feature:** each feature is a named group in one file, so ticking "iosDeveloper" installs the whole set:
 
-```bash
-# Toggle "iosDeveloper: true" in your config, then chezmoi apply runs:
-brew bundle --file=/dev/stdin <<EOF
-tap "homebrew/cask"
-brew "libimobiledevice"              # CLI tool (formula)
-cask "spotify"                       # GUI app (cask)
-mas "Xcode", id: 497799835           # App Store app
-mas "TestFlight", id: 899247664
-mas "Developer", id: 640199958
-EOF
+```yaml
+# .chezmoidata/packages.yaml
+iosDeveloper:
+  mas:
+    - {name: Developer, id: 640199958}
+    - {name: TestFlight, id: 899247664}
+    - {name: Xcode, id: 497799835}
 ```
-
-One toggle installs everything needed for iOS development—no manual clicking, no forgetting a tool. Use the same approach for other stacks: "React Native", "Docker", "Monitoring", etc.
 
 ## Quick Start
 
@@ -82,29 +77,7 @@ chezmoi apply
 
 ## Tools Installed
 
-### Universal (all profiles)
-- `bash`, `git`, `curl`, `vim`, `chezmoi`, `gh`
-- `fzf` — fuzzy finder
-- `just` — task runner
-- `jq`, `htop`, `tree`, `watch`
-
-### DevTools (optional toggle, default: on for work/personal)
-- `mise` — runtime version manager (node, python, ruby, etc.)
-- `nvm`, `jenv`, `pyenv` — coexist with mise, migrate projects incrementally
-- `minikube` — local Kubernetes
-- `iterm2`, `warp` — terminal emulators
-- `visual-studio-code`, `sublime-text` — editors
-- `asciinema` — recording tool
-
-### Other toggles
-- **docker** — Docker Desktop
-- **spotify** — Spotify app
-- **productivity** — Logseq, Typora, Drawio, Raindrop
-- **mediaTools** — OBS, Kap
-- **monitoring** — Speedtest, Nmap, Iperf3
-- **utilities** — AppCleaner, BetterDisplay, DaisyDisk
-- **workSpecific** — Acli, Jira CLI, Qflipper (work only)
-- **personalTools** — Calibre (personal only)
+[`.chezmoidata/packages.yaml`](.chezmoidata/packages.yaml) lists every package by group. All Macs get `all`; work and personal ones also get `desktop`. The other groups are features you pick during `chezmoi init`, with the usual ones already ticked.
 
 ## Shortcuts & Workflows
 
@@ -147,16 +120,13 @@ source ~/.zshrc
 ```
 .
 ├── dot_zshrc.tmpl                    # Main shell config
-├── dot_bashrc                        # Bash config
+├── dot_bashrc.tmpl                   # Bash config
 ├── dot_vimrc                         # Vim config
 ├── dot_gitconfig.tmpl                # Git config (templated)
 ├── dot_justfile.tmpl                 # (if using just globally)
 ├── .chezmoi.toml.tmpl                # Init prompts (profile + features)
-├── .chezmoiscripts/darwin/
-│   ├── run_onchange_before_install-packages.sh
-│   ├── run_onchange_after_install-devtools.sh.tmpl
-│   ├── run_onchange_after_install-docker.sh.tmpl
-│   └── ... (other feature toggles)
+├── .chezmoidata/packages.yaml        # What gets installed, by group
+├── .chezmoiscripts/darwin/           # Install Homebrew and the packages
 ├── CLAUDE.md                         # Detailed architecture docs
 └── README.md                         # This file
 ```
@@ -171,16 +141,7 @@ chezmoi apply
 ```
 
 ### Add a New Tool
-```bash
-# For all profiles:
-# Edit: .chezmoiscripts/darwin/run_onchange_before_install-packages.sh
-# Add: brew "toolname"
-
-# For specific features:
-# 1. Create: .chezmoiscripts/darwin/run_onchange_after_install-FEATURE.sh.tmpl
-# 2. Add feature check: if ! echo "{{ .features | toJson }}" | grep -q '"featureName"'; then exit 0; fi
-# 3. Add to .chezmoi.toml.tmpl prompts
-```
+Add it to a group in `.chezmoidata/packages.yaml`, then run `chezmoi apply`. For a new group, also add its name to the menu in `.chezmoi.toml.tmpl`.
 
 ### Migrate from nvm/pyenv to mise
 ```bash
