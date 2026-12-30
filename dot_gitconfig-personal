@@ -9,3 +9,7 @@
 [credential "https://github.com"]
 	helper =
 	helper = "!f() { test \"$1\" = get && echo username=florsluis && echo \"password=$(gh auth token --user florsluis)\"; }; f"
+
+# Tracked hooks, used by repositories that have this folder
+[core]
+	hooksPath = .githooks

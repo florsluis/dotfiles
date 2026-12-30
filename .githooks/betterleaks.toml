@@ -1,0 +1,20 @@
+title = "Betterleaks defaults plus links that work as passwords"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "mcp-link-with-key"
+description = "MCP server link with an access code in its path or query"
+regex = '''(?i)https?://[^\s"'<>]*mcp[^\s"'<>]*[/=]([a-z0-9_-]{24,})'''
+keywords = ["mcp"]
+
+[[rules.tests]]
+name = "code in the path"
+input = "url = \"https://mail-123.examplemcp.com/mcp/3f9a1c7be2d84f60a5b7c9d1e3f50718/message\""
+expect = [{ secret = "3f9a1c7be2d84f60a5b7c9d1e3f50718" }]
+
+[[rules.tests]]
+name = "plain server address"
+input = "url = \"https://mcp.example.com/connect/mcp\""
+expect = []

@@ -27,6 +27,9 @@
 {{-   $features = promptMultichoiceOnce . "features" "Select features" (concat $defaults $optional) $defaults -}}
 {{- end -}}
 
+[add]
+    secrets = "error"
+
 [data]
     profile = {{ $profile | quote }}
     email = {{ $email | quote }}

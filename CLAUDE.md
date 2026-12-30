@@ -145,6 +145,13 @@ A package from outside Homebrew's own collection (named `owner/tap/package`) als
 
 To leave out something this Mac gets another way, add its name to `skip` in `~/.config/chezmoi/chezmoi.toml`.
 
+### Secret checks
+- `chezmoi add` refuses a file that looks like it holds a secret (`[add]` in `.chezmoi.toml.tmpl`).
+- `.githooks/pre-commit` runs Betterleaks on staged changes. `.gitconfig-personal` turns it on. Add rules to `.githooks/betterleaks.toml`, with a test, then run `betterleaks config check .githooks/betterleaks.toml`.
+- GitHub push protection is on for the repository.
+
+Scanners miss secrets that look like ordinary text or links, so read each new file before adding it.
+
 ### dot_gitconfig.tmpl
 Uses chezmoi templating to prompt for email on first setup. Simple configuration template.
 

@@ -1,0 +1,6 @@
+#!/bin/bash
+# Block a commit that adds something that looks like a secret.
+set -euo pipefail
+command -v betterleaks >/dev/null || { echo "Install the secret scanner first: brew install betterleaks" >&2; exit 1; }
+git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
+    betterleaks stdin --git-diff --redact --no-banner --config "$(dirname "$0")/betterleaks.toml"

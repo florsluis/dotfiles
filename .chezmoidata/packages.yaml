@@ -11,7 +11,7 @@ trusted:
 
 packages:
   all:
-    brews: [bash, chezmoi, curl, fzf, gh, git, htop, jq, just, mas, tmux, tree, uv, vim]
+    brews: [bash, betterleaks, chezmoi, curl, fzf, gh, git, htop, jq, just, mas, tmux, tree, uv, vim]
   desktop:
     brews: [fastfetch, powerlevel10k]
     casks:
