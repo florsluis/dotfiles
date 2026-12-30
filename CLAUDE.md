@@ -57,10 +57,12 @@ This is a **chezmoi dotfiles repository** that manages macOS system configuratio
 ├── dot_vimrc                                # Vim configuration
 ├── dot_gitconfig.tmpl                       # Git configuration (template)
 ├── .chezmoi.toml.tmpl                       # Chezmoi config (prompts for profile & toggles)
+├── .sign-in.sh                              # Timed sign-ins, run before chezmoi reads the dotfiles
 ├── .chezmoidata/packages.yaml               # Every Homebrew and App Store package, by group
 ├── .chezmoiexternal.toml.tmpl               # Repositories cloned into the home folder
 ├── .chezmoiscripts/darwin/
 │   ├── run_onchange_before_install-homebrew.sh       # Homebrew itself
+│   ├── run_onchange_after_get-skills-ready.sh.tmpl   # Runs ~/.agents/scripts/setup.sh when its lists change
 │   ├── run_onchange_after_install-packages.sh.tmpl   # Installs the groups this Mac uses
 │   └── run_onchange_after_configure.sh               # Post-setup cleanup
 ├── .chezmoiignore                           # Files to ignore
@@ -144,6 +146,11 @@ Installed packages aren't upgraded. One failed item doesn't stop the others, and
 A package from outside Homebrew's own collection (named `owner/tap/package`) also has to be in the `trusted` list in that file, or Homebrew refuses it.
 
 To leave out something this Mac gets another way, add its name to `skip` in `~/.config/chezmoi/chezmoi.toml`.
+
+### Sign-ins
+`.sign-in.sh` is a `read-source-state.pre` hook on work and personal Macs. It acts only during `apply`, `init` and `update`, and only when something is missing: the `florsluis` GitHub sign-in, or a private file listed at the top of the script. It installs what it needs, gives each question 120 seconds and each sign-in 300 (`SIGN_IN_WAIT` sets both), and moves on when nobody answers. Nothing is remembered between runs; each one checks what is actually missing.
+
+The skills script sorts before the package script, because chezmoi stops at the first failed script unless given `--keep-going`.
 
 ### Secret checks
 - `chezmoi add` refuses a file that looks like it holds a secret (`[add]` in `.chezmoi.toml.tmpl`).

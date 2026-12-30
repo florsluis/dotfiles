@@ -30,6 +30,10 @@
 [add]
     secrets = "error"
 
+{{- if has $profile (list "work" "personal") }}
+[hooks.read-source-state.pre]
+    command = {{ joinPath .chezmoi.homeDir ".local/share/chezmoi/.sign-in.sh" | quote }}
+{{ end }}
 [data]
     profile = {{ $profile | quote }}
     email = {{ $email | quote }}

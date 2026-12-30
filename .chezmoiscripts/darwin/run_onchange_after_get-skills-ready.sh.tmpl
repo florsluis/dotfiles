@@ -1,0 +1,13 @@
+{{- $agents := joinPath .chezmoi.homeDir ".agents" -}}
+{{- if stat (joinPath $agents "scripts/setup.sh") -}}
+#!/bin/bash
+set -euo pipefail
+eval "$(/opt/homebrew/bin/brew shellenv)"
+export PATH="$HOME/.local/bin:$PATH"
+
+# Runs again when one of these changes:
+{{- range list "scripts/setup.sh" "Brewfile" ".skill-lock.json" "skills/visualize/scripts/package-lock.json" }}
+# {{ . }} {{ if stat (joinPath $agents .) }}{{ include (joinPath $agents .) | sha256sum }}{{ end }}
+{{- end }}
+"$HOME/.agents/scripts/setup.sh"
+{{ end -}}

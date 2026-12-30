@@ -1,7 +1,7 @@
 {{- /* Private repo: skipped until florsluis is signed in to gh, so a first apply on a new Mac still completes. */ -}}
 {{- $signedIn := false -}}
-{{- if lookPath "gh" -}}
-{{-   $signedIn = output "sh" "-c" "gh auth token --user florsluis 2>/dev/null || true" | trim | ne "" -}}
+{{- if stat "/opt/homebrew/bin/gh" -}}
+{{-   $signedIn = output "sh" "-c" "/opt/homebrew/bin/gh auth token --user florsluis 2>/dev/null || true" | trim | ne "" -}}
 {{- end -}}
 {{- if $signedIn }}
 [".agents"]
@@ -11,7 +11,7 @@
         # gh's own git helper serves only the active account, which is often a client's.
         args = [
             "--config", "credential.https://github.com.helper=",
-            "--config", '''credential.https://github.com.helper=!f() { test "$1" = get && echo username=florsluis && echo "password=$(gh auth token --user florsluis)"; }; f''',
+            "--config", '''credential.https://github.com.helper=!f() { test "$1" = get && echo username=florsluis && echo "password=$(/opt/homebrew/bin/gh auth token --user florsluis)"; }; f''',
         ]
 {{- end }}
 {{- if has "devTools" .features }}

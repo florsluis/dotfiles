@@ -38,17 +38,18 @@ iosDeveloper:
 
 ## Quick Start
 
-### One-liner (fresh macOS)
+### New Mac
 ```bash
-sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply florsluis
+sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --keep-going florsluis
 ```
 
-### Agent skills
-`~/.agents` is its own private repository, which chezmoi clones once `florsluis` is signed in to `gh`. After the first apply:
-```bash
-gh auth login && chezmoi apply
-~/.agents/scripts/setup.sh
-```
+1. Pick a profile and features.
+2. Sign in when asked: the App Store, GitHub (`florsluis`), then 1Password. In 1Password, also turn on **Settings > Developer > Integrate with 1Password CLI**.
+3. Leave it running. Some apps ask for your Mac password.
+
+Each question skips itself after 2 minutes, and each sign-in after 5. When you're back, run `chezmoi apply --keep-going`: it asks only for the sign-ins still missing and retries only what didn't finish. To wait longer, set the seconds first: `SIGN_IN_WAIT=900 chezmoi apply --keep-going`.
+
+GitHub unlocks the private skills in `~/.agents`. 1Password holds three private files, which are fetched only when missing, so update the 1Password copy yourself after changing one.
 
 ### Manual setup
 ```bash
