@@ -20,6 +20,7 @@ packages:
       - chatgpt
       - claude
       - claude-code
+      - font-meslo-for-powerlevel10k
       - ghostty
       - google-chrome
       - raycast

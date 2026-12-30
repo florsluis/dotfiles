@@ -3,6 +3,11 @@ assets/
 .env
 .secrets*
 .env.*.local
-.claude/
 CLAUDE.md
 README.md
+
+{{ if not (has .profile (list "work" "personal")) -}}
+.claude
+.config
+Library
+{{ end -}}
