@@ -14,3 +14,8 @@
             "--config", '''credential.https://github.com.helper=!f() { test "$1" = get && echo username=florsluis && echo "password=$(gh auth token --user florsluis)"; }; f''',
         ]
 {{- end }}
+{{- if has "devTools" .features }}
+[".tmux/plugins/nord-tmux"]
+    type = "git-repo"
+    url = "https://github.com/nordtheme/tmux.git"
+{{- end }}
